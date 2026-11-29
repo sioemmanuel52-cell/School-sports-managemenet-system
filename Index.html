@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Sports Management System</title>
+<style>
+:root{--primary:#1769aa;--dark:#12395b;--light:#eef5fb;--bg:#f4f7fb;--text:#172638;--muted:#68798a;--border:#dce5ee;--red:#c83d3d;--green:#16834f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial, sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(rgba(8,35,65,.78),rgba(8,35,65,.78)),url('/background.png') center/cover no-repeat}
+.auth-card{background:white;width:100%;max-width:440px;padding:38px;border-radius:17px;box-shadow:0 18px 55px #0004}
+.logo{font-size:32px;margin-bottom:15px}
+.auth-card h1{font-size:27px;margin-bottom:8px}
+.subtitle{color:var(--muted);line-height:1.5;margin-bottom:23px}
+label{display:block;font-weight:bold;font-size:13px;margin:0 0 7px}
+input,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:white;margin-bottom:16px}
+input:focus,select:focus{outline:2px solid #b9d9f3;border-color:var(--primary)}
+.primary,.secondary,.danger,.edit{padding:11px 15px;border-radius:8px;font-weight:bold}
+.primary{background:var(--primary);color:white}
+.primary:hover{background:var(--dark)}
+.secondary{background:#e9eef3;color:#34495e}
+.danger{background:#fff0f0;color:var(--red)}
+.edit{background:#e8f2fc;color:var(--primary)}
+.full{width:100%}
+.auth-links{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+.link{background:none;color:var(--primary);font-weight:bold}
+.message{display:none;padding:11px;border-radius:8px;margin-bottom:15px;font-size:14px}
+.message.show{display:block}
+.message.error{background:#fff0f0;color:#a52b2b}
+.message.success{background:#eaf8ef;color:#146b40}
+#application{display:none}
+.layout{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:white;border-right:1px solid var(--border);padding:25px 17px;z-index:5}
+.brand{font-size:19px;font-weight:bold;padding:5px 8px 30px;color:var(--dark)}
+.brand small{display:block;font-size:12px;color:var(--muted);font-weight:normal;margin-top:5px}
+.nav-heading{font-size:11px;color:#8795a3;font-weight:bold;letter-spacing:1px;padding:13px 10px}
+.nav-item{display:block;width:100%;text-align:left;padding:13px 12px;margin:4px 0;background:white;border-radius:8px;color:#506174}
+.nav-item:hover,.nav-item.active{background:var(--light);color:var(--primary);font-weight:bold}
+.logout{position:absolute;bottom:25px;left:17px;width:calc(100% - 34px)}
+.main{margin-left:245px;min-height:100vh}
+.topbar{height:75px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:3}
+.topbar p{font-size:12px;color:var(--muted);margin-top:4px}
+.content{padding:30px;max-width:1500px;margin:auto}
+.page{display:none}.page.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+.heading p{color:var(--muted);font-size:14px;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.stat,.panel,.team-card{background:white;border:1px solid var(--border);border-radius:12px;padding:22px}
+.stat p,.muted{color:var(--muted);font-size:13px}
+.stat h2{font-size:32px;margin-top:13px}
+.grid-two{display:grid;grid-template-columns:1.4fr 1fr;gap:17px}
+.panel{margin-bottom:18px}
+.panel h3{margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 16px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:570px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #edf1f5;font-size:13px}
+th{background:#f6f9fc;color:#607184;text-transform:uppercase;font-size:11px}
+.search-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.search-row input,.search-row select{max-width:240px;margin:0}
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.team-card h3{margin-bottom:15px}
+.team-number{font-size:30px;color:var(--primary);font-weight:bold}
+.empty{text-align:center;color:var(--muted);padding:20px}
+.small-actions{display:flex;gap:6px;white-space:nowrap}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.team-grid{grid-template-columns:repeat(2,1fr)}.grid-two{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{position:static;width:100%;height:auto;padding:12px;display:flex;flex-wrap:wrap;gap:5px}.brand{width:100%;padding:8px}.nav-heading{display:none}.nav-item{width:auto;margin:0;padding:10px}.logout{position:static;width:auto}.main{margin-left:0}.topbar{padding:0 16px}.content{padding:18px}.form-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.stats,.team-grid{grid-template-columns:1fr}.auth-card{padding:27px 22px}.topbar{height:auto;padding:15px;gap:10px}.topbar h2{font-size:17px}}
+</style>
+</head>
+<body>
+
+<section class="auth-page" id="authPage">
+  <div class="auth-card">
+    <div class="logo">⚽</div>
+    <h1 id="authTitle">Welcome Back</h1>
+    <p class="subtitle" id="authSubtitle">Sign in to manage school sports activities.</p>
+    <div id="authMessage" class="message"></div>
+
+    <form id="loginForm">
+      <label for="loginName">Username</label><input id="loginName" required>
+      <label for="loginPassword">Password</label><input id="loginPassword" type="password" required>
+      <button class="primary full" type="submit">Sign In</button>
+    </form>
+
+    <form id="signupForm" hidden>
+      <label for="signupName">Username</label><input id="signupName" required>
+      <label for="signupPassword">Password</label><input id="signupPassword" type="password" required>
+      <label for="signupSecret">Secret word</label><input id="signupSecret" required>
+      <button class="primary full" type="submit">Create Account</button>
+    </form>
+
+    <form id="forgotForm" hidden>
+      <label for="forgotName">Username</label><input id="forgotName" required>
+      <label for="forgotSecret">Secret word</label><input id="forgotSecret" required>
+      <button class="primary full" type="submit">Verify Account</button>
+    </form>
+
+    <form id="resetForm" hidden>
+      <label for="resetName">Username</label><input id="resetName" readonly>
+      <label for="resetSecret">Secret word</label><input id="resetSecret" required>
+      <label for="newPassword">New password</label><input id="newPassword" type="password" required>
+      <button class="primary full" type="submit">Reset Password</button>
+    </form>
+
+    <div class="auth-links" id="authLinks">
+      <button class="link" type="button" onclick="showAuth('signup')">Create account</button>
+      <button class="link" type="button" onclick="showAuth('forgot')">Forgot password?</button>
+    </div>
+    <div style="margin-top:14px"><button class="link" type="button" id="backToLogin" onclick="showAuth('login')" hidden>Back to login</button></div>
+  </div>
+</section>
+
+<div id="application">
+  <aside class="sidebar">
+    <div class="brand">⚽ SSMS<small>School Sports Management</small></div>
+    <div class="nav-heading">MAIN MENU</div>
+    <button class="nav-item active" onclick="navigate('dashboard',this)">▦ Dashboard</button>
+    <button class="nav-item" onclick="navigate('students',this)">♙ Students</button>
+    <button class="nav-item" onclick="navigate('matches',this)">⚽ Matches</button>
+    <button class="nav-item" onclick="navigate('teams',this)">♧ Teams</button>
+    <button class="nav-item logout" onclick="logout()">↪ Logout</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h2 id="topTitle">Dashboard</h2><p>School Sports Management System</p></div>
+      <strong id="adminName">Administrator</strong>
+    </header>
+
+    <div class="content">
+      <section class="page active" id="dashboard">
+        <div class="heading"><div><h1>Dashboard Overview</h1><p>Summary of students, matches and teams.</p></div><button class="primary" onclick="refreshAll()">Refresh Data</button></div>
+        <div class="stats">
+          <div class="stat"><p>Total Students</p><h2 id="studentTotal">0</h2></div>
+          <div class="stat"><p>Scheduled Matches</p><h2 id="matchTotal">0</h2></div>
+          <div class="stat"><p>Sports Teams</p><h2 id="teamTotal">4</h2></div>
+          <div class="stat"><p>Available Sports</p><h2>4</h2></div>
+        </div>
+        <div class="grid-two">
+          <div class="panel"><h3>Recent Students</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Team</th><th>Sport</th></tr></thead><tbody id="recentStudents"><tr><td colspan="3" class="empty">No students available</td></tr></tbody></table></div></div>
+          <div class="panel"><h3>Team Overview</h3><div id="dashboardTeams" class="muted">Loading teams...</div></div>
+        </div>
+      </section>
+
+      <section class="page" id="students">
+        <div class="heading"><div><h1>Student Management</h1><p>Add, search, update and remove student records.</p></div></div>
+        <div class="panel">
+          <h3 id="studentFormTitle">Add New Student</h3>
+          <form id="studentForm">
+            <div class="form-grid">
+              <div><label for="studentName">Student name</label><input id="studentName" required></div>
+              <div><label for="studentAge">Age</label><input id="studentAge" type="number" min="1" max="100" required></div>
+              <div><label for="studentTeam">Team</label><select id="studentTeam" required><option value="">Select team</option><option>MUHABURA</option><option>AKAGERA</option><option>UBUTWARI</option><option>NDABAGA</option></select></div>
+              <div><label for="studentSport">Sport</label><select id="studentSport" required><option value="">Select sport</option><option>Football</option><option>Basketball</option><option>Tennis</option><option>Swimming</option></select></div>
+            </div>
+            <div class="actions"><button class="primary" id="studentSubmit" type="submit">Add Student</button><button class="secondary" type="reset" onclick="cancelStudentEdit()">Clear</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Student Records</h3>
+          <div class="search-row"><input id="studentSearch" placeholder="Search student name"><button class="primary" onclick="loadStudents()">Search</button><button class="secondary" onclick="clearStudentSearch()">Clear</button></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Team</th><th>Sport</th><th>Actions</th></tr></thead><tbody id="studentTable"><tr><td colspan="6" class="empty">No students available</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page" id="matches">
+        <div class="heading"><div><h1>Match Management</h1><p>Schedule and manage school sports matches.</p></div></div>
+        <div class="panel">
+          <h3 id="matchFormTitle">Schedule a Match</h3>
+          <form id="matchForm">
+            <div class="form-grid">
+              <div><label for="matchTeam">Team</label><select id="matchTeam" required><option value="">Select team</option><option>MUHABURA</option><option>AKAGERA</option><option>UBUTWARI</option><option>NDABAGA</option></select></div>
+              <div><label for="matchSport">Sport</label><select id="matchSport" required><option value="">Select sport</option><option>Football</option><option>Basketball</option><option>Tennis</option><option>Swimming</option></select></div>
+              <div><label for="matchOpponent">Opponent</label><input id="matchOpponent" required></div>
+              <div><label for="matchLocation">Location</label><input id="matchLocation" required></div>
+              <div><label for="matchDate">Date (YYYY-MM-DD)</label><input id="matchDate" type="date" required></div>
+              <div><label for="matchTime">Time</label><input id="matchTime" type="time" required></div>
+            </div>
+            <div class="actions"><button class="primary" id="matchSubmit" type="submit">Schedule Match</button><button class="secondary" type="reset" onclick="cancelMatchEdit()">Clear</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Scheduled Matches</h3>
+          <div class="search-row"><select id="matchSearchTeam"><option value="">All Teams</option><option>MUHABURA</option><option>AKAGERA</option><option>UBUTWARI</option><option>NDABAGA</option></select><select id="matchSearchSport"><option value="">All Sports</option><option>Football</option><option>Basketball</option><option>Tennis</option><option>Swimming</option></select><button class="primary" onclick="loadMatches()">Search</button><button class="secondary" onclick="clearMatchSearch()">Clear</button></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Team</th><th>Sport</th><th>Opponent</th><th>Location</th><th>Date</th><th>Time</th><th>Actions</th></tr></thead><tbody id="matchTable"><tr><td colspan="8" class="empty">No matches available</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page" id="teams">
+        <div class="heading"><div><h1>Team Information</h1><p>View student numbers and scheduled matches.</p></div><button class="primary" onclick="loadTeams()">Refresh Teams</button></div>
+        <div class="team-grid" id="teamGrid"></div>
+        <div class="panel" style="margin-top:18px"><h3>Team Summary</h3><div class="table-wrap"><table><thead><tr><th>Team</th><th>Total Students</th><th>Total Matches</th></tr></thead><tbody id="teamTable"></tbody></table></div></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+const API = "";
+
+async function request(endpoint, method = "GET", data = null) {
+  const options = {method: method, headers: {"Content-Type": "application/json"}};
+  if (data !== null) options.body = JSON.stringify(data);
+
+  try {
+    const response = await fetch(API + endpoint, options);
+    const result = await response.json();
+
+    if (!response.ok) {
+      return {message: result.detail || "The request could not be completed."};
+    }
+    return result;
+  } catch (error) {
+    alert("Could not connect to the server. Check that FastAPI is running.");
+    return null;
+  }
+}
+
+function showMessage(message, type = "error") {
+  const box = document.getElementById("authMessage");
+  box.textContent = message;
+  box.className = "message show " + type;
+}
+
+function showAuth(type) {
+  const forms = ["loginForm", "signupForm", "forgotForm", "resetForm"];
+  forms.forEach(id => document.getElementById(id).hidden = id !== type + "Form");
+
+  const titles = {
+    login: ["Welcome Back", "Sign in to manage school sports activities."],
+    signup: ["Create Account", "Register an administrator account."],
+    forgot: ["Forgot Password", "Verify your account using your secret word."],
+    reset: ["Reset Password", "Choose a new password for your account."]
+  };
+
+  document.getElementById("authTitle").textContent = titles[type][0];
+  document.getElementById("authSubtitle").textContent = titles[type][1];
+  document.getElementById("authMessage").className = "message";
+  document.getElementById("authLinks").hidden = type === "reset";
+  document.getElementById("backToLogin").hidden = type === "login" || type === "reset";
+}
+
+document.getElementById("signupForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const result = await request("/signup", "POST", {
+    name: document.getElementById("signupName").value,
+    password: document.getElementById("signupPassword").value,
+    secret_word: document.getElementById("signupSecret").value
+  });
+  if (!result) return;
+  if (result.message === "Admin account created successfully") {
+    this.reset();
+    showAuth("login");
+    showMessage(result.message, "success");
+  } else showMessage(result.message);
+});
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const result = await request("/login", "POST", {
+    name: document.getElementById("loginName").value,
+    password: document.getElementById("loginPassword").value
+  });
+  if (!result) return;
+  if (result.message === "Login successful") {
+    document.getElementById("adminName").textContent = result.username;
+    document.getElementById("authPage").style.display = "none";
+    document.getElementById("application").style.display = "block";
+    refreshAll();
+  } else showMessage(result.message);
+});
+
+document.getElementById("forgotForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const name = document.getElementById("forgotName").value;
+  const secret = document.getElementById("forgotSecret").value;
+  const result = await request("/forgot_password", "POST", {name: name, secret_word: secret});
+  if (!result) return;
+  if (result.message && result.message.startsWith("Secret word correct")) {
+    document.getElementById("resetName").value = name;
+    document.getElementById("resetSecret").value = secret;
+    showAuth("reset");
+    showMessage(result.message, "success");
+  } else showMessage(result.message);
+});
+
+document.getElementById("resetForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const result = await request("/reset_password", "PUT", {
+    name: document.getElementById("resetName").value,
+    secret_word: document.getElementById("resetSecret").value,
+    new_password: document.getElementById("newPassword").value
+  });
+  if (!result) return;
+  if (result.message === "Password reset successfully") {
+    this.reset();
+    showAuth("login");
+    showMessage(result.message, "success");
+  } else showMessage(result.message);
+});
+
+function logout() {
+  document.getElementById("application").style.display = "none";
+  document.getElementById("authPage").style.display = "flex";
+  document.getElementById("loginForm").reset();
+  showAuth("login");
+}
+
+function navigate(page, button) {
+  document.querySelectorAll(".page").forEach(section => section.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+  if (button) button.classList.add("active");
+
+  const titles = {dashboard: "Dashboard", students: "Student Management", matches: "Match Management", teams: "Team Information"};
+  document.getElementById("topTitle").textContent = titles[page];
+
+  if (page === "students") loadStudents();
+  if (page === "matches") loadMatches();
+  if (page === "teams") loadTeams();
+}
+
+function openPage(page) {
+  const buttons = document.querySelectorAll(".nav-item");
+  buttons.forEach(button => {
+    if (button.getAttribute("onclick") && button.getAttribute("onclick").includes("'" + page + "'")) {
+      navigate(page, button);
+    }
+  });
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  })[character]);
+}
+
+async function loadDashboard() {
+  const studentData = await request("/all_students");
+  const matchData = await request("/all_matches");
+  const teamData = await request("/all_teams");
+
+  if (studentData && studentData.students) {
+    document.getElementById("studentTotal").textContent = studentData.total;
+    const recent = studentData.students.slice(-5).reverse();
+    document.getElementById("recentStudents").innerHTML = recent.length
+      ? recent.map(student => `<tr><td>${escapeHTML(student.name)}</td><td>${escapeHTML(student.team)}</td><td>${escapeHTML(student.sport)}</td></tr>`).join("")
+      : `<tr><td colspan="3" class="empty">No students available</td></tr>`;
+  }
+
+  if (matchData) document.getElementById("matchTotal").textContent = matchData.total ?? 0;
+
+  if (teamData && teamData.teams) {
+    document.getElementById("teamTotal").textContent = teamData.total;
+    document.getElementById("dashboardTeams").innerHTML = teamData.teams.map(team =>
+      `<p style="padding:10px 0;border-bottom:1px solid #edf1f5"><strong>${escapeHTML(team.name)}</strong> — ${team.total_students} students</p>`
+    ).join("");
+  }
+}
+
+async function refreshAll() {
+  await loadDashboard();
+  await loadStudents();
+  await loadMatches();
+  await loadTeams();
+}
+
+/* STUDENTS */
+
+let editingStudentId = null;
+
+document.getElementById("studentForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const data = {
+    name: document.getElementById("studentName").value,
+    age: Number(document.getElementById("studentAge").value),
+    team: document.getElementById("studentTeam").value,
+    sport: document.getElementById("studentSport").value
+  };
+
+  let result;
+  if (editingStudentId === null) {
+    result = await request("/add_student", "POST", data);
+  } else {
+    result = await request("/update_student?student_id=" + editingStudentId, "PUT", data);
+  }
+
+  if (!result) return;
+  alert(result.message);
+
+  if (result.message === "Student added successfully" || result.message === "Student updated successfully") {
+    this.reset();
+    cancelStudentEdit();
+    await loadStudents();
+    await loadDashboard();
+    await loadTeams();
+  }
+});
+
+async function loadStudents() {
+  const search = document.getElementById("studentSearch").value.trim();
+  const endpoint = search ? "/search_students?name=" + encodeURIComponent(search) : "/all_students";
+  const result = await request(endpoint);
+  if (!result || !result.students) return;
+
+  const table = document.getElementById("studentTable");
+  if (result.students.length === 0) {
+    table.innerHTML = `<tr><td colspan="6" class="empty">No students found</td></tr>`;
+    return;
+  }
+
+  table.innerHTML = result.students.map(student => `
+    <tr>
+      <td>${student.id}</td><td>${escapeHTML(student.name)}</td><td>${student.age}</td>
+      <td>${escapeHTML(student.team)}</td><td>${escapeHTML(student.sport)}</td>
+      <td><div class="small-actions">
+        <button class="edit" onclick="editStudent(${student.id})">Edit</button>
+        <button class="danger" onclick="deleteStudent(${student.id})">Delete</button>
+      </div></td>
+    </tr>`).join("");
+}
+
+async function editStudent(id) {
+  const student = await request("/student?student_id=" + id);
+  if (!student || student.message) {
+    alert(student ? student.message : "Could not load student.");
+    return;
+  }
+
+  editingStudentId = id;
+  document.getElementById("studentName").value = student.name;
+  document.getElementById("studentAge").value = student.age;
+  document.getElementById("studentTeam").value = student.team;
+  document.getElementById("studentSport").value = student.sport;
+  document.getElementById("studentFormTitle").textContent = "Update Student";
+  document.getElementById("studentSubmit").textContent = "Save Changes";
+  document.getElementById("studentForm").scrollIntoView({behavior: "smooth"});
+}
+
+function cancelStudentEdit() {
+  editingStudentId = null;
+  document.getElementById("studentFormTitle").textContent = "Add New Student";
+  document.getElementById("studentSubmit").textContent = "Add Student";
+}
+
+async function deleteStudent(id) {
+  if (!confirm("Are you sure you want to delete this student?")) return;
+  const result = await request("/delete_student?student_id=" + id, "DELETE");
+  if (!result) return;
+  alert(result.message);
+  await loadStudents();
+  await loadDashboard();
+  await loadTeams();
+}
+
+function clearStudentSearch() {
+  document.getElementById("studentSearch").value = "";
+  loadStudents();
+}
+
+/* MATCHES */
+
+let editingMatchId = null;
+
+document.getElementById("matchForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const data = {
+    team: document.getElementById("matchTeam").value,
+    sport: document.getElementById("matchSport").value,
+    opponent: document.getElementById("matchOpponent").value,
+    location: document.getElementById("matchLocation").value,
+    date: document.getElementById("matchDate").value,
+    time: document.getElementById("matchTime").value
+  };
+
+  let result;
+  if (editingMatchId === null) {
+    result = await request("/add_match", "POST", data);
+  } else {
+    result = await request("/update_match?match_id=" + editingMatchId, "PUT", data);
+  }
+
+  if (!result) return;
+  alert(result.message);
+
+  if (result.message === "Match scheduled successfully" || result.message === "Match updated successfully") {
+    this.reset();
+    cancelMatchEdit();
+    await loadMatches();
+    await loadDashboard();
+    await loadTeams();
+  }
+});
+
+async function loadMatches() {
+  const team = document.getElementById("matchSearchTeam").value;
+  const sport = document.getElementById("matchSearchSport").value;
+  let endpoint = "/all_matches";
+
+  if (team || sport) {
+    endpoint = "/search_matches?team=" + encodeURIComponent(team) + "&sport=" + encodeURIComponent(sport);
+  }
+
+  const result = await request(endpoint);
+  if (!result || !result.matches) return;
+
+  const table = document.getElementById("matchTable");
+  if (result.matches.length === 0) {
+    table.innerHTML = `<tr><td colspan="8" class="empty">No matches found</td></tr>`;
+    return;
+  }
+
+  table.innerHTML = result.matches.map(match => `
+    <tr>
+      <td>${match.id}</td><td>${escapeHTML(match.team)}</td><td>${escapeHTML(match.sport)}</td>
+      <td>${escapeHTML(match.opponent)}</td><td>${escapeHTML(match.location)}</td>
+      <td>${escapeHTML(match.date)}</td><td>${escapeHTML(match.time)}</td>
+      <td><div class="small-actions">
+        <button class="edit" onclick="editMatch(${match.id})">Edit</button>
+        <button class="danger" onclick="deleteMatch(${match.id})">Delete</button>
+      </div></td>
+    </tr>`).join("");
+}
+
+async function editMatch(id) {
+  const match = await request("/match?match_id=" + id);
+  if (!match || match.message) {
+    alert(match ? match.message : "Could not load match.");
+    return;
+  }
+
+  editingMatchId = id;
+  document.getElementById("matchTeam").value = match.team;
+  document.getElementById("matchSport").value = match.sport;
+  document.getElementById("matchOpponent").value = match.opponent;
+  document.getElementById("matchLocation").value = match.location;
+  document.getElementById("matchDate").value = match.date;
+  document.getElementById("matchTime").value = match.time;
+  document.getElementById("matchFormTitle").textContent = "Update Match";
+  document.getElementById("matchSubmit").textContent = "Save Changes";
+  document.getElementById("matchForm").scrollIntoView({behavior: "smooth"});
+}
+
+function cancelMatchEdit() {
+  editingMatchId = null;
+  document.getElementById("matchFormTitle").textContent = "Schedule a Match";
+  document.getElementById("matchSubmit").textContent = "Schedule Match";
+}
+
+async function deleteMatch(id) {
+  if (!confirm("Are you sure you want to delete this match?")) return;
+  const result = await request("/delete_match?match_id=" + id, "DELETE");
+  if (!result) return;
+  alert(result.message);
+  await loadMatches();
+  await loadDashboard();
+  await loadTeams();
+}
+
+function clearMatchSearch() {
+  document.getElementById("matchSearchTeam").value = "";
+  document.getElementById("matchSearchSport").value = "";
+  loadMatches();
+}
+
+/* TEAMS */
+
+async function loadTeams() {
+  const result = await request("/all_teams");
+  if (!result || !result.teams) return;
+
+  document.getElementById("teamGrid").innerHTML = result.teams.map(team => `
+    <div class="team-card">
+      <h3>${escapeHTML(team.name)}</h3>
+      <div class="team-number">${team.total_students}</div>
+      <p class="muted">Registered students</p>
+      <p style="margin-top:14px"><strong>${team.total_matches}</strong> <span class="muted">scheduled matches</span></p>
+    </div>`).join("");
+
+  document.getElementById("teamTable").innerHTML = result.teams.map(team => `
+    <tr><td><strong>${escapeHTML(team.name)}</strong></td><td>${team.total_students}</td><td>${team.total_matches}</td></tr>
+  `).join("");
+}
+
+showAuth("login");
+</script>
+</body>
+</html>
